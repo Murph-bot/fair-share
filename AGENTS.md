@@ -21,3 +21,13 @@ fails on root-absolute ones.
 - Web: `cd web && npm test`. Pages: `npm run typecheck:pages`. Mobile: `npx vitest run` and
   `npx tsc --noEmit` in `mobile/`.
 - Python: `python3 -m pytest` and `python3 -m ruff check .`.
+
+## Rule table
+
+| Rule | Enforced by |
+| --- | --- |
+| Do not use the pre-rename site name in docs or agent text, except allowlisted live-config or history lines in `scripts/old-site-name-allow.txt`. Use pithelo. | `node scripts/check-old-site-name.mjs` (`npm run check:guards`) |
+| No production deploy commands in GitHub Actions. Deploy stays manual. | `node scripts/check-no-ci-deploy.mjs` (`npm run check:guards`) |
+| Pages artifacts come from `npm run build:pages` (emits `web/dist/_worker.js`), not a bare `vite build` / `npm run build`. | `node scripts/check-build-pages.mjs` (`npm run check:guards`); CI pages job |
+| Client URLs stay relative (`api/trips`, not `/api/trips`); `<base href="/">` stays exact. | `web/tests/paths.test.ts` |
+
