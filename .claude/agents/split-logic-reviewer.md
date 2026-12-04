@@ -9,15 +9,9 @@ The shared domain in `packages/domain/src` (`splitter.ts`, `balances.ts`, `settl
 `money.ts`) is the source of truth for the web, Pages worker and mobile apps; the Python package in
 `src/` and `tests/` mirrors it.
 
-1. **Conservation.** Splits sum exactly to the expense total; balances across a trip sum to zero;
-   settlements zero every balance.
-2. **Rounding.** Integer minor units, a deterministic rule for the leftover cent, same result in
-   TypeScript and Python. Flag any float arithmetic.
-3. **Edge cases.** Zero and negative amounts, a single participant, participants added or removed
-   after expenses exist, multiple currencies if supported, very large amounts.
-4. **Parity.** A rule changed in TypeScript has the matching change and test in Python (or a stated reason).
-5. **Invariants from AGENTS.md.** No accounts or analytics; photos stay independent of expenses;
-   JPEG-only uploads; PIN/session logic in `pin.ts` untouched unless asked.
-6. **Tests.** Property-style checks (sum equals total) exist for changed logic.
+Check conservation (splits sum to the total; trip balances sum to zero; settlements zero every
+balance), integer minor units with a deterministic leftover-cent rule and no float arithmetic,
+TypeScript/Python parity, and property-style tests for changed logic. Flag zero or negative
+amounts, a single participant, and participants added or removed after expenses exist.
 
 Return findings as: severity, file:line, issue, fix. "No findings" if clean.
