@@ -6,6 +6,16 @@ on:
   pull_request:
 
 jobs:
+  guards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Guard scripts
+        run: npm run check:guards
+
   python:
     runs-on: ubuntu-latest
     strategy:
@@ -38,6 +48,25 @@ jobs:
         run: npm --prefix web test
       - name: Build
         run: npm --prefix web run build
+
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            web/package-lock.json
+      - name: Install
+        run: npm ci && npm --prefix web ci
+      - name: Typecheck Pages worker
+        run: npm run typecheck:pages
+      - name: Build Pages artifact
+        run: npm run build:pages && test -f web/dist/_worker.js
 
   mobile:
     runs-on: ubuntu-latest

@@ -1,0 +1,2 @@
+# Format: path:lineNumber   or   path:exact line text
+# Live-config or history lines only.
