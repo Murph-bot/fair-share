@@ -61,6 +61,13 @@ describe("tripIdFromLink", () => {
   });
 });
 
+describe("index.html", () => {
+  it('sets the document base to "/" for mounted and root deployments', () => {
+    const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+    expect(html).toContain('<base href="/">');
+  });
+});
+
 describe("client source", () => {
   it("never uses a root-absolute app URL, which would escape the mount", () => {
     const dirs = ["../src/", "../src/screens/"].map((d) => new URL(d, import.meta.url));
