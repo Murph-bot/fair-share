@@ -1,10 +1,20 @@
 import { readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { appPath, isAppPath, tripIdFromLink, tripLinkExample } from "../src/paths";
+
+const indexHtml = readFileSync(fileURLToPath(new URL("../index.html", import.meta.url)), "utf8");
 
 const ROOT = "https://fair-share-trips.pages.dev/";
 const MOUNTED = "https://pithelo.com/fairshare/";
 const ID = "ff4765be974564a2503e8f94f67538dd";
+
+describe("index.html", () => {
+  it('includes exactly <base href="/"> for the pithelo.com mount rewrite', () => {
+    const matches = indexHtml.match(/<base href="\/">/g);
+    expect(matches).toEqual(['<base href="/">']);
+  });
+});
 
 describe("tripLinkExample", () => {
   it("shows a trip link on the site the app is served from", () => {
