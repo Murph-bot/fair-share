@@ -61,6 +61,14 @@ describe("tripIdFromLink", () => {
   });
 });
 
+describe("web/index.html", () => {
+  it('contains exactly one <base href="/"> tag', () => {
+    const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+    const matches = html.match(/<base href="\/">/g);
+    expect(matches).toEqual(['<base href="/">']);
+  });
+});
+
 describe("client source", () => {
   it("never uses a root-absolute app URL, which would escape the mount", () => {
     const dirs = ["../src/", "../src/screens/"].map((d) => new URL(d, import.meta.url));
