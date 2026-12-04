@@ -31,13 +31,21 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: web/package-lock.json
-      - name: Install
+          cache-dependency-path: |
+            package-lock.json
+            web/package-lock.json
+      - name: Install site tooling
+        run: npm ci
+      - name: Install web app
         run: npm --prefix web ci
       - name: Test
         run: npm --prefix web test
-      - name: Build
-        run: npm --prefix web run build
+      - name: Typecheck Pages worker
+        run: npm run typecheck:pages
+      - name: Build Pages bundle
+        run: npm run build:pages
+      - name: Verify Pages worker output
+        run: test -f web/dist/_worker.js
 
   mobile:
     runs-on: ubuntu-latest

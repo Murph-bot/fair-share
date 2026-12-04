@@ -61,6 +61,15 @@ describe("tripIdFromLink", () => {
   });
 });
 
+describe("index.html", () => {
+  it("uses a root-relative base so mounted deploys resolve client URLs correctly", () => {
+    const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+    expect(html).toContain("<base href=\"/\">");
+    const baseLines = html.split("\n").filter((line) => line.includes("<base"));
+    expect(baseLines).toEqual(['    <base href="/">']);
+  });
+});
+
 describe("client source", () => {
   it("never uses a root-absolute app URL, which would escape the mount", () => {
     const dirs = ["../src/", "../src/screens/"].map((d) => new URL(d, import.meta.url));
