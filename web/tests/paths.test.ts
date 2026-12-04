@@ -2,6 +2,15 @@ import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { appPath, isAppPath, tripIdFromLink, tripLinkExample } from "../src/paths";
 
+describe("index.html", () => {
+  it('keeps <base href="/"> exactly for the pithelo.com mount proxy', () => {
+    const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+    expect(html).toContain('<base href="/">');
+    const matches = html.match(/<base href="\/">/g);
+    expect(matches?.length).toBe(1);
+  });
+});
+
 const ROOT = "https://fair-share-trips.pages.dev/";
 const MOUNTED = "https://pithelo.com/fairshare/";
 const ID = "ff4765be974564a2503e8f94f67538dd";
