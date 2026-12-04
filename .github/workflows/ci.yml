@@ -39,6 +39,26 @@ jobs:
       - name: Build
         run: npm --prefix web run build
 
+  pages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Install site tooling
+        run: npm ci
+      - name: Install web app
+        run: npm --prefix web ci
+      - name: Typecheck Pages worker
+        run: npm run typecheck:pages
+      - name: Build Pages bundle
+        run: npm run build:pages
+      - name: Require _worker.js
+        run: test -f web/dist/_worker.js
+
   mobile:
     runs-on: ubuntu-latest
     steps:

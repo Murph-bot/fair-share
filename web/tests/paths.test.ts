@@ -61,6 +61,14 @@ describe("tripIdFromLink", () => {
   });
 });
 
+describe("index.html", () => {
+  it('contains exactly <base href="/"> for the pithelo mount proxy', () => {
+    const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+    expect(html.includes('<base href="/">')).toBe(true);
+    expect(html.match(/<base\s+href=/g)?.length).toBe(1);
+  });
+});
+
 describe("client source", () => {
   it("never uses a root-absolute app URL, which would escape the mount", () => {
     const dirs = ["../src/", "../src/screens/"].map((d) => new URL(d, import.meta.url));
