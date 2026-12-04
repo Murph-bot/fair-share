@@ -11,7 +11,7 @@
     "typecheck:pages": "tsc --project pages/tsconfig.json --noEmit",
     "clean": "rm -rf web/dist .wrangler .netlify .ruff_cache .coverage '.coverage 2' mobile/.expo && rm -f tsconfig.tsbuildinfo",
     "verify:app": "node scripts/verify-app.mjs",
-    "check:guards": "node scripts/check-old-site-name.mjs && node scripts/check-no-ci-deploy.mjs && node scripts/check-build-pages.mjs"
+    "check:guards": "node scripts/check-old-site-name.mjs && node scripts/check-no-ci-deploy.mjs && node scripts/check-build-pages.mjs && node scripts/check-verify-get-only.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

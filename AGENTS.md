@@ -30,4 +30,5 @@ fails on root-absolute ones.
 | No production deploy commands in GitHub Actions. Deploy stays manual. | `node scripts/check-no-ci-deploy.mjs` (`npm run check:guards`) |
 | Pages artifacts come from `npm run build:pages` (emits `web/dist/_worker.js`), not a bare `vite build` / `npm run build`. | `node scripts/check-build-pages.mjs` (`npm run check:guards`); CI pages job |
 | Client URLs stay relative (`api/trips`, not `/api/trips`); `<base href="/">` stays exact. | `web/tests/paths.test.ts` |
+| The verify harness must not set `method: POST`. | `node scripts/check-verify-get-only.mjs` (`npm run check:guards`) |
 
