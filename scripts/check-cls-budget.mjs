@@ -4,7 +4,7 @@
 // Serves web/dist under /fairshare/ behind a copy of pithelo's proxy shell (bar + finale footer,
 // captured from the live page on 24 Dec 2026) and fails if /fairshare/privacy has CLS >= 0.05
 // on desktop 1440x900 or mobile 390x844 under normal, slow JS, slow CSS, slow font, or 4x CPU loads.
-// /fairshare/ is printed for information only: it is still client-rendered.
+// /fairshare/ (prerendered home) is gated the same way.
 import { chromium } from "playwright";
 import { createServer } from "node:http";
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -94,6 +94,13 @@ const MODES = {
   },
 };
 
+// Seeded before any page script: a returning visitor with two saved trips, and one with Greek selected.
+const VISITORS = {
+  "first-visit": {},
+  recents: { "fairshare.recents": JSON.stringify([{ id: "a".repeat(32), name: "Athens weekend" }, { id: "b".repeat(32), name: "Naxos" }]) },
+  greek: { "fairshare-language": "el" },
+};
+
 const launch = existsSync("/usr/bin/google-chrome") ? { executablePath: "/usr/bin/google-chrome" } : {};
 const browser = await chromium.launch(launch);
 const results = [];
@@ -101,11 +108,13 @@ let failed = 0;
 try {
   for (const [vp, size] of [["desktop", { width: 1440, height: 900 }], ["mobile", { width: 390, height: 844 }]]) {
     for (const path of ["/fairshare/privacy", "/fairshare/"]) {
+    for (const [visitor, stored] of Object.entries(path === "/fairshare/" ? VISITORS : { "first-visit": {} })) {
       for (const [mode, setup] of Object.entries(MODES)) {
         let cls = 0;
         for (let run = 0; run < RUNS; run++) {
           const ctx = await browser.newContext({ viewport: size, isMobile: vp === "mobile", serviceWorkers: "block" });
           await ctx.addInitScript(INIT);
+          await ctx.addInitScript((items) => { for (const [k, v] of Object.entries(items)) localStorage.setItem(k, v); }, stored);
           const pg = await ctx.newPage();
           await setup(pg);
           await pg.goto(base + path, { waitUntil: "load" });
@@ -113,19 +122,27 @@ try {
           cls = Math.max(cls, +(await pg.evaluate(() => window.__cls)).toFixed(4));
           await ctx.close();
         }
-        const gated = path === "/fairshare/privacy";
+        if (visitor !== "first-visit") {
+          results.push({ viewport: vp, path, visitor, mode, cls_max: cls });
+          console.log(`NOTE ${vp.padEnd(8)} ${path.padEnd(20)} ${mode.padEnd(15)} CLS ${cls}  (${visitor})`);
+          continue;
+        }
         const pass = cls < BUDGET;
-        if (gated && !pass) failed++;
-        results.push({ viewport: vp, path, mode, cls_max: cls, gated, pass });
-        console.log(`${gated ? (pass ? "PASS" : "FAIL") : "INFO"} ${vp.padEnd(8)} ${path.padEnd(20)} ${mode.padEnd(15)} CLS ${cls}`);
+        if (!pass) failed++;
+        results.push({ viewport: vp, path, visitor, mode, cls_max: cls, pass });
+        console.log(`${pass ? "PASS" : "FAIL"} ${vp.padEnd(8)} ${path.padEnd(20)} ${mode.padEnd(15)} CLS ${cls}`);
       }
+    }
     }
   }
 } finally {
   await browser.close();
   server.close();
 }
-const worst = (gated) => Math.max(...results.filter((r) => r.gated === gated).map((r) => r.cls_max));
-if (OUT) writeFileSync(OUT, JSON.stringify({ dist: DIST, budget: BUDGET, runs_per_case: RUNS, privacy_worst_cls: worst(true), home_worst_cls: worst(false), failed, results }, null, 2));
-console.log(`${failed ? "FAIL" : "PASS"} CLS budget < ${BUDGET} on /fairshare/privacy: worst ${worst(true)} (/fairshare/ worst ${worst(false)}, informational)`);
+const worst = (pred) => Math.max(0, ...results.filter(pred).map((r) => r.cls_max));
+const privacyWorst = worst((r) => r.visitor === "first-visit" && r.path === "/fairshare/privacy");
+const homeWorst = worst((r) => r.visitor === "first-visit" && r.path === "/fairshare/");
+if (OUT) writeFileSync(OUT, JSON.stringify({ dist: DIST, budget: BUDGET, runs_per_case: RUNS, privacy_worst_cls: privacyWorst, home_worst_cls: homeWorst, failed, results }, null, 2));
+console.log(`${failed ? "FAIL" : "PASS"} CLS budget < ${BUDGET} on /fairshare/privacy (worst ${privacyWorst}) and /fairshare/ (worst ${homeWorst})`);
+for (const v of ["recents", "greek"]) console.log(`NOTE returning visitor (${v}) /fairshare/ worst CLS ${worst((r) => r.visitor === v)}, not gated`);
 process.exit(failed ? 1 : 0);

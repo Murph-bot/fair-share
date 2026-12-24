@@ -45,15 +45,29 @@ export default {
     const assets = (env as unknown as { ASSETS: { fetch: (req: Request) => Promise<Response> } }).ASSETS;
     const response = await assets.fetch(request);
 
-    // SPA fallback: unknown GET routes render the app shell.
-    if (response.status === 404 && request.method === "GET") {
-      const index = await assets.fetch(new Request(new URL("/index.html", request.url)));
-      return withHeaders(
-        new Response(index.body, {
-          status: 200,
-          headers: { "Content-Type": "text/html; charset=utf-8" },
-        }),
-      );
+    // SPA fallback: unknown GET routes render the empty app shell. index.html is the prerendered
+    // home, and Pages serves it (status 200) for unknown routes, so a page carrying the home-only
+    // boot script on any other path is that fallback too.
+    if (request.method === "GET") {
+      const shell = async (): Promise<Response> => {
+        const res = await assets.fetch(new Request(new URL("/shell", request.url)));
+        return withHeaders(
+          new Response(res.body, {
+            status: 200,
+            headers: { "Content-Type": "text/html; charset=utf-8" },
+          }),
+        );
+      };
+      if (response.status === 404) {
+        return shell();
+      }
+      if (path !== "/" && path !== "/index.html" && response.headers.get("Content-Type")?.includes("text/html")) {
+        const html = await response.text();
+        if (html.includes('src="./prerender-boot.js"')) {
+          return shell();
+        }
+        return withHeaders(new Response(html, { status: response.status, headers: response.headers }));
+      }
     }
 
     return withHeaders(response);

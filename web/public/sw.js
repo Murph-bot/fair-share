@@ -7,7 +7,7 @@ self.addEventListener("install", (event) => {
     caches
       .open(CACHE)
       .then((cache) =>
-        cache.addAll(["", "index.html", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-192.png", "fonts/Commissioner.woff2", "fonts/JetBrainsMono.woff2"].map((path) => BASE + path)),
+        cache.addAll(["", "index.html", "shell", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-192.png", "fonts/Commissioner.woff2", "fonts/JetBrainsMono.woff2"].map((path) => BASE + path)),
       ),
   );
   self.skipWaiting();
@@ -92,7 +92,12 @@ self.addEventListener("fetch", (event) => {
           }
           return response;
         })
-        .catch(() => caches.match(BASE + "index.html")),
+        .catch(() =>
+          // Home falls back to its prerendered copy; trip and other routes to the empty shell.
+          path === "/" || path === "/index.html"
+            ? caches.match(BASE + "index.html")
+            : caches.match(BASE + "shell"),
+        ),
     );
     return;
   }

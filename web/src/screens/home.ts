@@ -30,7 +30,9 @@ function extractTripId(raw: string): string | null {
   return tripIdFromLink(input);
 }
 
-export function renderHome(root: HTMLElement): void {
+// Markup only, so the build can prerender it (scripts/prerender-privacy.mjs). Without a DOM
+// (Node) it renders the default state: English unless setLanguage ran, no recent trips.
+export function homeHtml(baseURI: string): string {
   const recents = loadRecents();
   const recentList =
     recents.length === 0
@@ -42,7 +44,7 @@ export function renderHome(root: HTMLElement): void {
           )
           .join("")}</ul>`;
 
-  const showInstall = getInstallPrompt() !== null && !isStandalone();
+  const showInstall = typeof window !== "undefined" && getInstallPrompt() !== null && !isStandalone();
   const installBlock = showInstall
     ? `<section class="block">
         <h2>${t("Install app")}</h2>
@@ -51,9 +53,9 @@ export function renderHome(root: HTMLElement): void {
       </section>`
     : "";
 
-  const themeLabel = getTheme() === "dark" ? "Light" : "Dark";
+  const themeLabel = typeof document !== "undefined" && getTheme() === "dark" ? "Light" : "Dark";
 
-  root.innerHTML = `
+  return `
     <main class="page home">
       <div class="home-header">
         <p class="kicker"><span class="mark">pithelo<i>.</i><small>${t("Fair Share")}</small></span></p>
@@ -102,7 +104,7 @@ export function renderHome(root: HTMLElement): void {
         <h2>${t("Open an existing trip")}</h2>
         <form id="open-form" class="row">
           <label class="sr" for="trip-link">${t("Trip link or ID")}</label>
-          <input id="trip-link" name="link" type="text" inputmode="url" autocomplete="off" placeholder="${escapeHtml(tripLinkExample(document.baseURI))}">
+          <input id="trip-link" name="link" type="text" inputmode="url" autocomplete="off" placeholder="${escapeHtml(tripLinkExample(baseURI))}">
           <button type="submit" class="secondary">${t("Open trip")}</button>
         </form>
         <p id="open-error" class="err" hidden></p>
@@ -139,6 +141,10 @@ export function renderHome(root: HTMLElement): void {
     </main>
     ${finaleHtml()}
   `;
+}
+
+export function renderHome(root: HTMLElement): void {
+  root.innerHTML = homeHtml(document.baseURI);
 
   const form = root.querySelector("#create-form") as HTMLFormElement;
   const errorEl = root.querySelector("#create-error") as HTMLElement;
