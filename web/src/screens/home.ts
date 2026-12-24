@@ -74,7 +74,11 @@ export function renderHome(root: HTMLElement): void {
         <p id="create-error" class="err" hidden></p>
         <button type="submit" class="primary">${t("Create trip")}</button>
       </form>
+        </div>
+      </section>
 
+      <details class="more-start">
+        <summary>${t("More ways to start")}</summary>
       <section class="block">
         <h2>${t("Try a demo")}</h2>
         <p class="muted">${t("Play with an example trip before creating your own.")}</p>
@@ -92,8 +96,6 @@ export function renderHome(root: HTMLElement): void {
           ).join("")}
         </div>
         <p id="template-error" class="err" hidden></p>
-      </section>
-        </div>
       </section>
 
       <section class="block">
@@ -124,6 +126,7 @@ export function renderHome(root: HTMLElement): void {
         </div>
         <p id="backup-error" class="err" hidden></p>
       </section>
+      </details>
 
       <section class="block">
         <h2>${t("On this device")}</h2>

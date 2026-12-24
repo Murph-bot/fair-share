@@ -19,6 +19,7 @@ const el: Translations = {
   "Paste a Fair Share link": "Επικόλληση συνδέσμου Fair Share",
   "Open trip": "Άνοιγμα",
   "Open JSON": "Άνοιγμα JSON",
+  "More ways to start": "Περισσότεροι τρόποι να ξεκινήσεις",
   "Money only. Photos stay on the hosted trip and are not in the file.":
     "Μόνο χρήματα. Οι φωτογραφίες παραμένουν στο hosted ταξίδι και δεν είναι στο αρχείο.",
   "Choose JSON file": "Επιλογή αρχείου JSON",
