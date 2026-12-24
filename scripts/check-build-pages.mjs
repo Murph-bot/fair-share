@@ -14,17 +14,18 @@ if (!deploy.includes('build:pages') || !deploy.includes('web/dist/_worker.js')) 
 }
 
 const wfDir = path.join(root, '.github', 'workflows');
-let ciHasPages = false;
-if (fs.existsSync(wfDir)) {
-  for (const name of fs.readdirSync(wfDir)) {
-    if (!/\.ya?ml$/.test(name)) continue;
-    const text = fs.readFileSync(path.join(wfDir, name), 'utf8');
-    if (text.includes('build:pages') && text.includes('web/dist/_worker.js')) ciHasPages = true;
-  }
-}
-if (!ciHasPages) {
+const workflows = fs.existsSync(wfDir)
+  ? fs.readdirSync(wfDir).filter((name) => /\.ya?ml$/.test(name))
+  : [];
+const ciRunsCheck = workflows.some((name) =>
+  /^\s*- run: bash scripts\/check\.sh$/m.test(fs.readFileSync(path.join(wfDir, name), 'utf8')),
+);
+const checkPath = path.join(root, 'scripts', 'check.sh');
+const check = fs.existsSync(checkPath) ? fs.readFileSync(checkPath, 'utf8') : '';
+if (!ciRunsCheck) errors.push('CI must run `bash scripts/check.sh`');
+if (!/^[^#\n]*npm run build:pages/m.test(check) || !/^[^#\n]*test -f web\/dist\/_worker\.js/m.test(check)) {
   errors.push(
-    'CI must run `npm run build:pages && test -f web/dist/_worker.js` for the Pages artifact',
+    'scripts/check.sh must run `npm run build:pages` and `test -f web/dist/_worker.js` for the Pages artifact',
   );
 }
 

@@ -5,16 +5,27 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
-  guards:
+  check:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Guard scripts
-        run: npm run check:guards
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            web/package-lock.json
+            mobile/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: bash scripts/check.sh
 
   python:
     runs-on: ubuntu-latest
@@ -32,57 +43,6 @@ jobs:
         run: ruff check src tests
       - name: Test
         run: pytest --cov=fairshare --cov-fail-under=80
-
-  web:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: web/package-lock.json
-      - name: Install
-        run: npm --prefix web ci
-      - name: Test
-        run: npm --prefix web test
-      - name: Build
-        run: npm --prefix web run build
-
-  pages:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            web/package-lock.json
-      - name: Install
-        run: npm ci && npm --prefix web ci
-      - name: Typecheck Pages worker
-        run: npm run typecheck:pages
-      - name: Build Pages artifact
-        run: npm run build:pages && test -f web/dist/_worker.js
-
-  mobile:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-          cache: npm
-          cache-dependency-path: mobile/package-lock.json
-      - name: Install
-        run: npm --prefix mobile ci
-      - name: Test
-        run: npm --prefix mobile run test
-      - name: Typecheck
-        run: npm --prefix mobile run typecheck
 
   npm-audit:
     runs-on: ubuntu-latest
