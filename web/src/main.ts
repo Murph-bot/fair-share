@@ -79,6 +79,8 @@ document.addEventListener("click", (event) => {
 });
 
 route();
+// Prerendered home forms ignore submits until their handlers are attached (prerender-boot.ts).
+document.documentElement.setAttribute("data-hydrated", "");
 
 if ("serviceWorker" in navigator && import.meta.env.PROD) {
   void navigator.serviceWorker.register("sw.js");
