@@ -86,7 +86,10 @@ self.addEventListener("fetch", (event) => {
       fetch(event.request)
         .then((response) => {
           const clone = response.clone();
-          caches.open(CACHE).then((cache) => cache.put(BASE + "index.html", clone));
+          // Only the shell itself may refresh the offline fallback; /privacy is prerendered separately.
+          if (path === "/" || path === "/index.html") {
+            caches.open(CACHE).then((cache) => cache.put(BASE + "index.html", clone));
+          }
           return response;
         })
         .catch(() => caches.match(BASE + "index.html")),

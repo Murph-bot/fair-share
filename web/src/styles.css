@@ -16,6 +16,17 @@
   font-display: swap;
 }
 
+/* Metric-matched stand-in for Commissioner while it loads (Arial metrics), so the late font swap
+   does not reflow the prerendered privacy page. Vertical overrides are Commissioner 2034/-412 per 2000 upm. */
+@font-face {
+  font-family: "Commissioner Fallback";
+  src: local("Arial"), local("Liberation Sans"), local("Arimo");
+  size-adjust: 99.4%;
+  ascent-override: 101.7%;
+  descent-override: 20.6%;
+  line-gap-override: 0%;
+}
+
 :root {
   color-scheme: light;
   --paper: #f5f5f2;
@@ -24,7 +35,7 @@
   --rule: #d8d7d1;
   --dot: #c8102e;
   --acc: #2f5da8;
-  --f: "Commissioner", system-ui, -apple-system, "Segoe UI", "Noto Sans", sans-serif;
+  --f: "Commissioner", "Commissioner Fallback", system-ui, -apple-system, "Segoe UI", "Noto Sans", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --flare: 0;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px; --s9: 120px;
@@ -74,6 +85,9 @@ h3 { font-size: var(--t-l); }
 .hero-actions .block { padding-top: var(--s4); }
 
 /* Sections */
+.more-start { margin-top: var(--s6); }
+.more-start > summary { cursor: pointer; font-weight: 700; padding: 12px 0; width: fit-content; }
+
 .block { border-top: 1px solid var(--ink); padding-top: var(--s4); margin-top: var(--s7); }
 .block h2 { font-size: var(--t-l); font-weight: 800; }
 .row { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: flex-end; }
