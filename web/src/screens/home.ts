@@ -66,7 +66,7 @@ export function homeHtml(baseURI: string): string {
       </div>
       <section class="hero">
         <div>
-          <h1>${t("Who owes what after the trip?")}</h1>
+          <h1>${t("Split trip expenses with friends without signing up")}</h1>
           <p class="lede">${t("Name it, add people, share the link. No accounts, no ads.")}</p>
         </div>
         <div class="hero-actions">

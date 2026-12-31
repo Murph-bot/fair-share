@@ -309,7 +309,7 @@ const el: Translations = {
   "Jump to the result": "Πήγαινε στο αποτέλεσμα",
   "Who came along?": "Ποιοι ήρθαν;",
   "What did someone pay for?": "Τι πλήρωσε κάποιος;",
-  "Who owes what after the trip?": "Ποιος χρωστάει τι μετά το ταξίδι;",
+  "Split trip expenses with friends without signing up": "Ποιος χρωστάει τι μετά το ταξίδι;",
   "What's the trip called?": "Πώς λέγεται το ταξίδι;",
   "Name it, add people, share the link. No accounts, no ads.": "Δώσε όνομα, πρόσθεσε άτομα, μοίρασε τον σύνδεσμο. Χωρίς λογαριασμούς, χωρίς διαφημίσεις.",
   "Start": "Ξεκίνα",
